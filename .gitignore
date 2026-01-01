@@ -1,0 +1,17 @@
+# Object files
+*.o
+
+# Binaries
+*.bin
+*.iso
+
+# Build directories
+/build/
+/iso/
+
+# GRUB generated files (if auto-generated)
+/boot/grub/grub.cfg
+
+# QEMU / temp files
+*.log
+*.tmp

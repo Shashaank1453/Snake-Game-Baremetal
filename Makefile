@@ -7,8 +7,11 @@ CXXFLAGS = -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector \
 
 LDFLAGS = -m elf_i386 -T kernel/linker.ld
 
-build/kernel.bin: kernel/boot.o kernel/main.o
-	$(LD) $(LDFLAGS) $^ -o $@
+build:
+	mkdir -p build
+
+build/kernel.bin: kernel/boot.o kernel/main.o | build
+	$(LD) $(LDFLAGS) kernel/boot.o kernel/main.o -o $@
 
 kernel/boot.o:
 	$(AS) -f elf32 kernel/boot.s -o kernel/boot.o
