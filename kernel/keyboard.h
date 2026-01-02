@@ -74,14 +74,15 @@ static inline char scancode_to_char(uint8_t sc) {
     }
 }
 
-    // while (1) {
-    //     if (keyboard_has_data()) {
-    //         uint8_t sc = keyboard_read_scancode();
+char get_input() {
+    if (keyboard_has_data()) {
+        uint8_t sc = keyboard_read_scancode();
 
-    //         if (!(sc & 0x80)) {           // key press only
-    //             char c = scancode_to_char(sc);
-    //             if (c)
-    //                 put_char(1, 1, c, YELLOW, BLACK);
-    //         }
-    //     }
-    // }
+        if (!(sc & 0x80)) {
+            char c = scancode_to_char(sc);
+            if (c)
+                return c;
+        }
+    }
+    return ' ';
+}
