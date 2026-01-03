@@ -8,6 +8,7 @@
 static const int VGA_WIDTH  = 80;
 static const int VGA_HEIGHT = 25;
 
+// VGA text buffer
 static volatile uint16_t* const VGA = (uint16_t*)0xB8000;
 
 /* =========================================================
@@ -16,25 +17,25 @@ static volatile uint16_t* const VGA = (uint16_t*)0xB8000;
 
 enum Color {
     BLACK = 0,
-    BLUE = 1,
-    GREEN = 2,
-    CYAN = 3,
-    RED = 4,
-    MAGENTA = 5,
-    BROWN = 6,
-    LIGHT_GREY = 7,
-    DARK_GREY = 8,
-    LIGHT_BLUE = 9,
-    LIGHT_GREEN = 10,
-    LIGHT_CYAN = 11,
-    LIGHT_RED = 12,
-    LIGHT_MAGENTA = 13,
-    YELLOW = 14,
-    WHITE = 15
+    BLUE,
+    GREEN,
+    CYAN,
+    RED,
+    MAGENTA,
+    BROWN,
+    LIGHT_GREY,
+    DARK_GREY,
+    LIGHT_BLUE,
+    LIGHT_GREEN,
+    LIGHT_CYAN,
+    LIGHT_RED,
+    LIGHT_MAGENTA,
+    YELLOW,
+    WHITE
 };
 
 /* =========================================================
-   VGA LOW-LEVEL HELPERS
+   LOW-LEVEL VGA HELPERS
    ========================================================= */
 
 static inline uint16_t vga_entry(char c, uint8_t fg, uint8_t bg) {
@@ -43,13 +44,12 @@ static inline uint16_t vga_entry(char c, uint8_t fg, uint8_t bg) {
 
 static inline void clear_screen(uint8_t fg, uint8_t bg) {
     uint16_t blank = vga_entry(' ', fg, bg);
-    for (int i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++) {
+    for (int i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++)
         VGA[i] = blank;
-    }
 }
 
 static inline void put_char(int x, int y, char c, uint8_t fg, uint8_t bg) {
-    if (x < 0 || x >= VGA_WIDTH)  return;
+    if (x < 0 || x >= VGA_WIDTH) return;
     if (y < 0 || y >= VGA_HEIGHT) return;
     VGA[y * VGA_WIDTH + x] = vga_entry(c, fg, bg);
 }
@@ -72,5 +72,3 @@ static inline void draw_border() {
 static inline void draw_block(int x, int y, uint8_t color) {
     put_char(x, y, (char)219, color, BLACK); // █
 }
-
-/* ====================================================*/
