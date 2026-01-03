@@ -1,32 +1,74 @@
-CXX = g++
-AS  = nasm
-LD  = ld
+# =========================
+# CONFIG
+# =========================
+ARCH        := x86_64
+EFI_CC      := x86_64-linux-gnu-gcc
+EFI_LD      := x86_64-linux-gnu-ld
+OBJCOPY     := objcopy
 
-CXXFLAGS = -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector \
-           -nostdlib -nostartfiles -nodefaultlibs -m32
+EFI_INC     := /usr/include/efi
+EFI_INC_ARCH:= /usr/include/efi/$(ARCH)
+EFI_LDS     := /usr/lib/elf_$(ARCH)_efi.lds
 
-LDFLAGS = -m elf_i386 -T kernel/linker.ld
+CFLAGS := \
+	-I$(EFI_INC) \
+	-I$(EFI_INC_ARCH) \
+	-Ikernel \
+	-fno-stack-protector \
+	-fpic \
+	-fshort-wchar \
+	-mno-red-zone \
+	-DEFI_FUNCTION_WRAPPER \
+	-O2 \
+	-Wall
 
-build:
-	mkdir -p build
+LDFLAGS := \
+	-nostdlib \
+	-znocombreloc \
+	-T $(EFI_LDS) \
+	-shared \
+	-Bsymbolic
 
-build/kernel.bin: kernel/boot.o kernel/main.o | build
-	$(LD) $(LDFLAGS) kernel/boot.o kernel/main.o -o $@
+# =========================
+# FILES
+# =========================
+SRC := \
+	kernel/efi_main.c \
+	kernel/keyboard_uefi.c \
+	kernel/main.cpp
 
-kernel/boot.o:
-	$(AS) -f elf32 kernel/boot.s -o kernel/boot.o
+OBJ := $(SRC:.c=.o)
+OBJ := $(OBJ:.cpp=.o)
 
-kernel/main.o:
-	$(CXX) $(CXXFLAGS) -c kernel/main.cpp -o kernel/main.o
+TARGET_SO  := BOOTX64.so
+TARGET_EFI := BOOTX64.EFI
 
-iso: build/kernel.bin
-	mkdir -p iso/boot/grub
-	cp build/kernel.bin iso/boot/kernel.bin
-	cp boot/grub/grub.cfg iso/boot/grub/
-	grub-mkrescue -o snake.iso iso
+# =========================
+# RULES
+# =========================
+all: $(TARGET_EFI)
 
-run: iso
-	qemu-system-i386 -cdrom snake.iso
+# Compile C
+kernel/%.o: kernel/%.c
+	$(EFI_CC) $(CFLAGS) -c $< -o $@
+
+# Compile C++
+kernel/%.o: kernel/%.cpp
+	$(EFI_CC) $(CFLAGS) -fno-exceptions -fno-rtti -c $< -o $@
+
+# Link ELF shared object
+$(TARGET_SO): $(OBJ)
+	$(EFI_LD) $(LDFLAGS) $^ -o $@
+
+# Convert to EFI binary
+$(TARGET_EFI): $(TARGET_SO)
+	$(OBJCOPY) \
+		-j .text -j .sdata -j .data -j .dynamic \
+		-j .dynsym -j .rel -j .rela -j .reloc \
+		--target=efi-app-$(ARCH) \
+		$< $@
 
 clean:
-	rm -rf build iso snake.iso kernel/*.o
+	rm -f kernel/*.o *.so *.EFI
+
+.PHONY: all clean
