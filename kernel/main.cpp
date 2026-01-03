@@ -33,8 +33,8 @@ void update_snake_coordinates(int snake_x[], int snake_y[],int snake_size, int d
         snake_x[i] = snake_x[i-1];
         snake_y[i] = snake_y[i-1];
     }
-    snake_x[0] = (snake_x[1] + del_x) % (VGA_WIDTH-2);
-    snake_y[0] = (snake_y[1] + del_y) % (VGA_HEIGHT-2);
+    snake_x[0] = (snake_x[1] + del_x) % (VGA_WIDTH-1);
+    snake_y[0] = (snake_y[1] + del_y) % (VGA_HEIGHT-1);
     snake_x[0] = snake_x[0]==0 ? 1 : snake_x[0];
     snake_y[0] = snake_y[0]==0 ? 1 : snake_y[0];
 }
@@ -42,9 +42,9 @@ void update_snake_coordinates(int snake_x[], int snake_y[],int snake_size, int d
 void game_main_loop() {
     int del_x = 1;
     int del_y = 0;
-    int snake_x[] = {40, 39, 38, 37, 36, 35};
-    int snake_y[] = {12, 12, 12, 12, 12, 12};
-    int snake_size = 6;
+    int snake_x[] = {40, 39, 38, 37, 36, 35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13};
+    int snake_y[] = {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,12,12};
+    int snake_size = 28;
     while (1) {
         render_snake(snake_x, snake_y, snake_size);
         
